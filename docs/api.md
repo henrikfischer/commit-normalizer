@@ -5,10 +5,18 @@ This document describes the public API of the `commit_normalizer` package.
 > **How this reference was produced.** The package's `.py` source files are not
 > present in the repository; only compiled `cpython-313` bytecode remains under
 > `__pycache__/`. The signatures, type annotations, and documented behavior below
-> were recovered by introspecting and exercising that bytecode under Python 3.13.
-> Behavior described here was confirmed by running the functions; items that could
-> only be partially recovered are explicitly flagged with **⚠ uncertain**. None of
-> the functions carries a docstring in the compiled bytecode.
+> were recovered by `marshal`-loading and exercising that bytecode under Python
+> 3.13 — there is no way to import the package normally while the `.py` sources
+> are absent (a `.pyc` inside `__pycache__/` is only a cache and cannot be
+> imported on its own). Behavior described here was confirmed by running the
+> functions that way; items that could only be partially recovered are explicitly
+> flagged with **⚠ uncertain**. None of the functions carries a docstring in the
+> compiled bytecode.
+>
+> Because of this, the `import` statements shown below describe the package's
+> **API shape** — they document what the imports *will* be once the sources are
+> restored. Against the repository as it ships, they raise `ModuleNotFoundError`
+> (see the [README](../README.md#project-status--not-runnable-as-shipped)).
 
 ## Package: `commit_normalizer`
 

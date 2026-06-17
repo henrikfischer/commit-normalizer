@@ -4,17 +4,29 @@ This guide shows how to use `commit-normalizer` to clean up Git commit messages.
 For a complete description of every function and its signature, see
 [api.md](api.md).
 
-## Setup
+> **Heads up — not runnable as shipped.** The package currently exists only as
+> compiled `cpython-313` bytecode under `__pycache__/`; there are no `.py` source
+> files, so it **cannot be imported or run today** (see the
+> [README](../README.md#project-status--not-runnable-as-shipped)). The code in
+> this guide reflects the behavior recovered from that bytecode and describes the
+> **intended** workflow once the `.py` sources are restored. Run against the
+> repository as it stands, every `import` line below raises
+> `ModuleNotFoundError`.
 
-`commit-normalizer` ships under a `src/` layout without packaging metadata yet
-(see the note in the [README](../README.md#installation)), so add `src/` to your
-`PYTHONPATH` before importing it:
+## Setup (applies once sources are restored)
+
+`commit-normalizer` uses a `src/` layout without packaging metadata yet (see the
+note in the [README](../README.md#installation-applies-once-sources-are-restored)),
+so — once the `.py` sources exist — add `src/` to your `PYTHONPATH` before
+importing it:
 
 ```bash
 export PYTHONPATH="$PWD/src"
 ```
 
-Everything below assumes Python 3.13.
+Everything below assumes Python 3.13. The worked examples show the exact values
+the recovered bytecode produces; they simply cannot be executed until the sources
+are present.
 
 ## Normalize a full message
 
@@ -133,6 +145,11 @@ strip_trailing_whitespace(["a  ", "b\t", "c"])
 
 ## Wiring it into Git
 
+> This is a sketch of the **intended** integration, not a working setup. Because
+> the package is bytecode-only today, the `import` line below raises
+> `ModuleNotFoundError`; the hook becomes usable only after the `.py` sources are
+> restored.
+
 A common use is a `commit-msg` hook that rewrites the message file in place. A
 minimal example:
 
@@ -152,5 +169,7 @@ with open(path, "w", encoding="utf-8") as f:
 Save this as `.git/hooks/commit-msg`, make it executable, and ensure `src/` is on
 `PYTHONPATH` for the hook's environment.
 
-> This hook example is provided as documentation; the repository does not ship a
-> hook script or a command-line entry point today.
+> This hook example is provided as documentation only. The repository ships
+> neither a hook script nor a command-line entry point, and — because the package
+> is bytecode-only today — the `import` line above will fail with
+> `ModuleNotFoundError` until the `.py` sources are restored.

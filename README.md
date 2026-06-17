@@ -15,6 +15,41 @@ this is the body.           <blank line>
                             this is the body.
 ```
 
+## Project status — not runnable as shipped
+
+> **Important.** This repository currently ships the package as **compiled
+> bytecode only**. Every module under `src/commit_normalizer/` and the test
+> module under `tests/` exist solely as `.pyc` files inside `__pycache__/`
+> directories — there are **no `.py` source files**:
+>
+> ```
+> src/commit_normalizer/__pycache__/__init__.cpython-313.pyc
+> src/commit_normalizer/__pycache__/normalizer.cpython-313.pyc
+> src/commit_normalizer/__pycache__/rules.cpython-313.pyc
+> tests/__pycache__/test_normalizer.cpython-313.pyc
+> ```
+>
+> A `.pyc` file inside `__pycache__/` is only a *cache* of an already-existing
+> sibling `.py` module; Python will not import it on its own. With the `.py`
+> sources missing, **the package cannot be imported, run, or tested as it stands
+> today**:
+>
+> - `from commit_normalizer.normalizer import normalize` raises
+>   `ModuleNotFoundError: No module named 'commit_normalizer.normalizer'`.
+> - `PYTHONPATH=src python -m pytest tests/` and `python -m unittest discover -s
+>   tests` both collect **zero** tests.
+>
+> The installation, quick-start, hook, and test instructions below describe the
+> **intended** workflow that applies **once the `.py` sources (or proper
+> packaging) are restored**. They are documented now so the workflow is ready,
+> but they will not work against the repository in its current bytecode-only
+> state. Restoring the sources is the project's top priority — see
+> [CONTRIBUTING.md](CONTRIBUTING.md).
+>
+> The behavior documented throughout these docs was recovered by loading and
+> executing the compiled bytecode under Python 3.13; see [docs/api.md](docs/api.md)
+> for exactly how that was done and how far it can be trusted.
+
 ## Features
 
 - **Capitalize the subject** – the first character of the subject line is
@@ -30,25 +65,31 @@ this is the body.           <blank line>
 
 ## Requirements
 
-- Python 3.13 (the package is distributed as `cpython-313` bytecode).
+- Python 3.13 — the recovered bytecode targets `cpython-313`.
 
-## Installation
+## Installation (applies once sources are restored)
 
-> **Note:** the repository currently ships the package under a `src/` layout but
-> does **not** include packaging metadata (there is no `pyproject.toml` or
-> `setup.py`). As a result `pip install -e .` does not work yet. Until packaging
-> metadata is added, run the tool directly from the source tree as shown below.
-> See [CONTRIBUTING.md](CONTRIBUTING.md) for the recommended next step.
+> The steps in this section **do not work today**; see
+> [Project status](#project-status--not-runnable-as-shipped). They describe the
+> intended setup once the `.py` sources are present in `src/commit_normalizer/`.
 
-Clone the repository and put `src/` on your `PYTHONPATH`:
+The repository uses a `src/` layout but ships **no packaging metadata** (there is
+no `pyproject.toml` or `setup.py`), so `pip install -e .` is not supported.
+Adding that metadata is a tracked next step (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+Until then, the package is intended to be used by cloning the repository and
+putting `src/` on your `PYTHONPATH`:
 
 ```bash
 git clone https://github.com/henrikfischer/commit-normalizer.git
 cd commit-normalizer
-export PYTHONPATH="$PWD/src"
+export PYTHONPATH="$PWD/src"   # importable only once src/commit_normalizer/*.py exist
 ```
 
-## Quick start
+## Quick start (applies once sources are restored)
+
+> The snippet below reflects the **verified behavior** of the compiled bytecode,
+> but it will run only after the `.py` sources are restored. Against the
+> repository as shipped, the `import` line raises `ModuleNotFoundError`.
 
 ```python
 from commit_normalizer.normalizer import normalize
@@ -73,7 +114,12 @@ strip_trailing_period("fix typo.")  # "fix typo"
 See [docs/usage.md](docs/usage.md) for a task-oriented guide and
 [docs/api.md](docs/api.md) for the full API reference.
 
-## Running the tests
+## Running the tests (applies once sources are restored)
+
+> **As shipped, `pytest` and `unittest` collect zero tests** because the test
+> `.py` source is absent — only `tests/__pycache__/test_normalizer.cpython-313.pyc`
+> remains, and a `.pyc` inside `__pycache__/` cannot be collected on its own. The
+> commands below are the intended workflow once the test source is restored.
 
 The test suite uses Python's `unittest` and is run with `pytest`:
 
@@ -87,15 +133,24 @@ It can also be run with the standard-library test runner:
 PYTHONPATH=src python -m unittest discover -s tests
 ```
 
+The compiled test bytecode contains **29 tests across six classes**; see
+[CONTRIBUTING.md](CONTRIBUTING.md#running-the-tests) for the breakdown.
+
 ## Linting
 
-The project is linted with [Ruff](https://docs.astral.sh/ruff/):
+The project is intended to be linted with [Ruff](https://docs.astral.sh/ruff/):
 
 ```bash
 ruff check .
 ```
 
+Ruff operates on `.py` files, so it has nothing to check until the sources are
+restored.
+
 ## Project layout
+
+As the repository stands today, the package and test trees contain **only
+compiled bytecode** — there are no `.py` files:
 
 ```
 commit-normalizer/
@@ -106,15 +161,31 @@ commit-normalizer/
 │   └── api.md                      # API reference
 ├── src/
 │   └── commit_normalizer/
-│       ├── __init__.py             # package marker (currently empty)
-│       ├── normalizer.py           # normalize() — the pipeline entry point
-│       └── rules.py                # individual normalization rules
+│       └── __pycache__/
+│           ├── __init__.cpython-313.pyc
+│           ├── normalizer.cpython-313.pyc
+│           └── rules.cpython-313.pyc
 └── tests/
-    └── test_normalizer.py          # unittest-based test suite
+    └── __pycache__/
+        └── test_normalizer.cpython-313.pyc
+```
+
+Once the `.py` sources are restored, the intended layout is:
+
+```
+src/
+└── commit_normalizer/
+    ├── __init__.py                 # package marker (empty)
+    ├── normalizer.py               # normalize() — the pipeline entry point
+    └── rules.py                    # individual normalization rules
+tests/
+└── test_normalizer.py             # unittest-based test suite
 ```
 
 ## Contributing
 
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) for
-development setup, how to run the tests and linter, branching/PR conventions, and
-the commit-message format this project expects.
+Contributions are welcome — and the most valuable one right now is restoring the
+missing `.py` sources so the package is runnable again. Please read
+[CONTRIBUTING.md](CONTRIBUTING.md) for development setup, how to run the tests and
+linter, branching/PR conventions, and the commit-message format this project
+expects.
